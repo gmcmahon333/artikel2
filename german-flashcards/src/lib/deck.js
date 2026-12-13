@@ -6,7 +6,7 @@
 
 import { VERSION_FOUR_NOUNS } from "./deckVersionFour.js";
 
-export const CURRENT_DECK_VERSION = 4;
+export const CURRENT_DECK_VERSION = 5;
 
 export const SEED = [
   {"seedVersion":2,"noun":"Zeit","gender":"die","plural":"Zeiten","nominative":"die Zeit","genitive":"der Zeit","dative":"der Zeit","accusative":"die Zeit","cefr":"A1","frequencyRank":1,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"time"},
@@ -1179,11 +1179,30 @@ export const SEED = [
   {"seedVersion":3,"noun":"Elektrikerin","gender":"die","plural":"Elektrikerinnen","nominative":"die Elektrikerin","genitive":"der Elektrikerin","dative":"der Elektrikerin","accusative":"die Elektrikerin","cefr":"C2","frequencyRank":1168,"sourceVerification":"WiktionaryDE morphology cross-check; German corpus frequency ranked; Merriam-Webster individual check pending","en":"electrician (f)"},
 ];
 
+// Additional senses are separate study items, even when spelling is shared.
+const VERSION_FIVE_SENSES = [
+  {
+    seedVersion: 5,
+    idKey: "Viertel::music",
+    noun: "Viertel",
+    gender: "die",
+    en: "quarter note (music)",
+    plural: "Viertel",
+    nominative: "die Viertel",
+    genitive: "der Viertel",
+    dative: "der Viertel",
+    accusative: "die Viertel",
+    cefr: "B1",
+    sourceVerification: "Duden: https://www.duden.de/rechtschreibung/Viertel_Note",
+    casePracticeStatus: "pending",
+  },
+];
+
 export function loadSeed() {
   const seen = new Set();
   const seenNouns = new Set();
   const out = [];
-  for (const word of [...SEED, ...VERSION_FOUR_NOUNS]) {
+  for (const word of [...SEED, ...VERSION_FOUR_NOUNS, ...VERSION_FIVE_SENSES]) {
     // Corrected records can intentionally converge on the same modern noun.
     // Their legacy idKey keeps both learner schedules stable and distinct.
     const key = word.idKey || `${word.noun}::${word.en}`;

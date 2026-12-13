@@ -6,6 +6,7 @@ const CUES = {
   "Steuer::tax": ["receipt", "Beleg mit Prozentzeichen", "das Steuer (steering wheel / helm)"],
   "Leiter::ladder / leader": ["leader", "Eine Person vor einer Gruppe", "die Leiter (ladder)"],
   "Gehalt::salary": ["pay", "Monatskalender mit Eurozeichen", "der Gehalt (content / substance)"],
+  "Viertel::music": ["quarter-note", "Eine Note mit ausgefülltem Kopf und Notenhals", "das Viertel (quarter / neighborhood)"],
   "Viertel::quarter / neighborhood": ["district", "Mehrere Häuser auf einem Stadtplan", "die Viertel (quarter note, music)"],
   "Teil::part": ["part", "Ein Abschnitt eines Kreises", "das Teil (item / separate component; meanings can overlap)"],
   "Junge::boy": ["child", "Ein Kind neben einer größeren Person", "das Junge (young animal)"],

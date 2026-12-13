@@ -26,6 +26,7 @@ const PATHS = {
   weather: "M7 15a6 6 0 1 1 10-6m-4-5V2M6 6 4 4M2 12h3m4 11a4 4 0 0 1 1-8 6 6 0 0 1 11-1 5 5 0 0 1 7 5c0 2-2 4-4 4H9Z",
   worm: "M5 23c1 4 8 3 10-2l4-10c2-5 9-3 9 1 0 3-2 4-4 4m-18 4 2 1m7-2 2 1m3-8 2 1m3-2h.01",
 
+  "quarter-note": "M18 21V5",
   receipt: "M8 4h16v24l-4-3-4 3-4-3-4 3V4Zm5 7h.01m6 7h.01m-6 0 6-7",
   leader: "M11 23v-3a5 5 0 0 1 10 0v3m-18 0v-2a3 3 0 0 1 5-2m21 4v-2a3 3 0 0 0-5-2M19 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm20 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
   pay: "M6 9h20v17H6zM6 14h20M11 6v5m10-5v5m-3 6c-4-2-5 6 0 5m-6-2h5",
@@ -43,6 +44,9 @@ const PATHS = {
 export default function SenseIcon({ visual, small = false }) {
   return (
     <svg className={small ? "card__sense-icon card__sense-icon--gender" : "card__sense-icon"} viewBox="0 0 32 32" role="img" aria-label={visual.description}>
+      {visual.icon === "quarter-note" && (
+        <ellipse cx="13.8" cy="22" rx="4.9" ry="3.25" transform="rotate(-20 13.8 22)" fill="currentColor" />
+      )}
       <path d={PATHS[visual.icon]} fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

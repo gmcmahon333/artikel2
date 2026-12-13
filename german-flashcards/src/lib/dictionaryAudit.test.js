@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { articlePresentation } from "./articlePresentation.js";
-import { loadSeed, seedCardId } from "./deck.js";
+import { loadSeed, seedAdditionsFor, seedCardId } from "./deck.js";
 import { CASE_EXAMPLES, CASE_EXAMPLE_CANDIDATES } from "./caseExamples.js";
 import { GOVERNED_EXAMPLES } from "./governedExamples.js";
 
-const words = new Map(loadSeed().map((word) => [word.noun, { ...word, id: seedCardId(word) }]));
+const deck = loadSeed().map((word) => ({ ...word, id: seedCardId(word) }));
+const words = new Map(deck.filter((word) => word.seedVersion <= 4).map((word) => [word.noun, word]));
 
 test("audit corrects noun senses without replacing their existing IDs", () => {
   for (const [noun, gloss, gender, dat, plural, id] of [
@@ -48,4 +49,21 @@ test("audit restores second published examples without reviving rejections or du
   const caseSentences = new Set(CASE_EXAMPLES.map(key));
   assert.equal(caseSentences.size, CASE_EXAMPLES.length);
   assert.ok(GOVERNED_EXAMPLES.every((x) => !caseSentences.has(key(x))));
+});
+
+test("both Viertel senses are distinct cards; an existing deck installs only the music sense", () => {
+  const pair = deck.filter((word) => word.noun === "Viertel");
+  assert.deepEqual(pair.map((word) => [word.id, word.gender, articlePresentation(word).visual.icon]), [
+    ["seed-v3-Viertel%3A%3Aquarter%20%2F%20neighborhood", "das", "district"],
+    ["seed-v5-Viertel%3A%3Amusic", "die", "quarter-note"],
+  ]);
+  const [district, music] = pair;
+  assert.equal(music.en, "quarter note (music)");
+  assert.equal(articlePresentation(music).definiteNoun, "Viertel");
+  assert.match(articlePresentation(music).note, /das Viertel/);
+  const cases = CASE_EXAMPLES.filter((example) => example.noun === "Viertel");
+  assert.equal(cases.length, 6);
+  assert.ok(cases.every((example) => example.nounId === district.id));
+  assert.deepEqual(seedAdditionsFor(deck.filter((word) => word.id !== music.id)).map(seedCardId), [music.id]);
+  assert.deepEqual(seedAdditionsFor(deck), []);
 });

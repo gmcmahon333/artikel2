@@ -1,8 +1,9 @@
 # December 2026 dictionary fixes
 
 The article IDs and the scheduling IDs of existing Fälle and Regeln examples
-remain unchanged. Alternative meanings are explanations on the answer side,
-not extra cards. Review status, translation, and source sentence for the two
+remain unchanged. Alternative meanings appear on the answer side. Viertel
+additionally has two separately scheduled Artikel cards: a map for the existing
+quarter/neighborhood sense and a musical note for the musical sense. Review status, translation, and source sentence for the two
 revised, previously approved examples remain available in their revision
 records; the new wording is not presented as previously approved. The 19
 rejections remain inactive; separate replacements restore two live examples
