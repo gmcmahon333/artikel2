@@ -10,7 +10,8 @@ import { CASE_EXAMPLES } from "./lib/caseExamples.js";
 import { GOVERNED_EXAMPLES } from "./lib/governedExamples.js";
 import { orderArticleCards, orderCaseCards, orderRuleCards } from "./lib/learningOrder.js";
 import { loadSeed, seedCardId } from "./lib/deck.js";
-import { supabase, hasSupabase } from "./lib/supabaseClient.js";
+import { supabase, hasSupabase, initialAuthCallback } from "./lib/supabaseClient.js";
+import { readRecoveryUser, writeRecoveryUser } from "./lib/passwordRecovery.js";
 import {
   loadCards,
   saveCard,
@@ -48,18 +49,48 @@ export default function App() {
   // ---- auth / session ----
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!hasSupabase);
+  const [recoveryUser, setRecoveryUser] = useState(() => hasSupabase ? readRecoveryUser() : null);
+  const [waitingForRecovery, setWaitingForRecovery] = useState(initialAuthCallback === "recovery");
+  const [resetNotice, setResetNotice] = useState(initialAuthCallback === "error"
+    ? "Dieser E-Mail-Link ist nicht mehr gültig. Fordere bei Bedarf einen neuen Link an." : "");
 
   useEffect(() => {
     if (!hasSupabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    let timer;
+    let receivedRecovery = false;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      const id = nextSession?.user?.id;
+      setSession(nextSession);
       setAuthReady(true);
+      if (event === "PASSWORD_RECOVERY" && id) {
+        receivedRecovery = true;
+        window.clearTimeout(timer);
+        writeRecoveryUser(id);
+        setRecoveryUser(id);
+        setWaitingForRecovery(false);
+        setResetNotice("");
+      } else if (event === "SIGNED_OUT" || (event === "SIGNED_IN" && readRecoveryUser() !== id)) {
+        writeRecoveryUser(null);
+        setRecoveryUser(null);
+      } else if (event === "INITIAL_SESSION" && initialAuthCallback === "recovery" && !receivedRecovery) {
+        // Supabase can report INITIAL_SESSION just before PASSWORD_RECOVERY.
+        // Keep the deck gated until the verified event or an actionable error.
+        timer = window.setTimeout(() => {
+          setWaitingForRecovery(false);
+          setResetNotice("Dein Link ist nicht mehr gültig. Fordere einen neuen Link an.");
+        }, 1500);
+      }
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(timer);
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  const userId = hasSupabase ? session?.user?.id ?? null : "local";
+  const isRecovering = !!session && session.user.id === recoveryUser;
+  const userId = hasSupabase
+    ? (waitingForRecovery || isRecovering || resetNotice ? null : session?.user?.id ?? null)
+    : "local";
 
   // ---- deck state ----
   const [cards, setCards] = useState(null);
@@ -404,8 +435,17 @@ export default function App() {
   }
 
   // ---- gates ----
-  if (hasSupabase && !authReady) return <div className="splash">Wird geladen…</div>;
-  if (hasSupabase && !session) return <Auth />;
+  if (hasSupabase && (!authReady || waitingForRecovery)) return <div className="splash">Wird geladen…</div>;
+  if (hasSupabase && isRecovering) return (
+    <Auth key="recovery" recovery onRecoveryComplete={() => {
+      writeRecoveryUser(null);
+      setRecoveryUser(null);
+    }} />
+  );
+  if (hasSupabase && (!session || resetNotice)) return (
+    <Auth key={resetNotice ? "expired-link" : "signin"} resetNotice={resetNotice}
+      onDismissResetNotice={() => setResetNotice("")} />
+  );
   if (cards === null || caseCards === null) return <div className="splash">{loadError || "Dein Stapel wird geladen…"}</div>;
 
   const progress = studyMode === "case"

@@ -272,3 +272,30 @@ test("verified status requires an auditable reviewer and timestamp", () => {
   );
   assert.ok(validateCaseExamples(invalid).some((error) => /needs reviewer and reviewedAt/.test(error)));
 });
+
+test("high-frequency A1 rewrites keep existing card IDs and candidate review status", () => {
+  const batches = [
+    ["seed-v2-Internet%3A%3Ainternet", ["nom-02", "dat-01", "dat-02", "acc-01", "acc-02"]],
+    ["seed-v3-Richtung%3A%3Adirection", ["nom-01", "nom-02", "dat-01", "dat-02"]],
+    ["seed-v2-Buch%3A%3Abook", ["nom-01", "nom-02", "dat-01", "dat-02", "acc-01", "acc-02"]],
+  ];
+  const backlogIds = new Set(caseRewriteBacklog().flatMap((entry) => entry.remainingExampleIds));
+  const patched = [];
+  for (const [prefix, slots] of batches) {
+    for (const slot of slots) {
+      const [caseName, sequence] = slot.split("-");
+      const id = `${prefix}-${caseName}-generated-${sequence}`;
+      const example = CASE_EXAMPLES.find((record) => record.id === id);
+      assert.ok(example, id);
+      assert.equal(example.cefr, "A1");
+      assert.equal(example.status, "candidate");
+      assert.equal(example.reviewer, null);
+      assert.equal(example.reviewedAt, null);
+      assert.equal(example.reviewNotes, "Noun-specific candidate; editorial review pending.");
+      assert.ok(!backlogIds.has(id), id);
+      patched.push(example);
+    }
+  }
+  assert.equal(new Set(patched.map((example) => example.sentence)).size, 15);
+  assert.equal(new Set(patched.map((example) => example.translation)).size, 15);
+});

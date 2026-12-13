@@ -649,6 +649,67 @@ function package5Record(key, target) {
 // valid but semantically unnatural with a particular noun. Keys include the
 // generated frame ID so learner scheduling remains unchanged.
 const GENERATED_EXAMPLE_OVERRIDES = {
+  // Noun-specific A1 rewrites, ordered by corpus rank; editorial review pending.
+  "Internet::nominative::generated-02": {
+    before: "Ohne Strom funktioniert ", after: " bei uns nicht.",
+    translation: "Our internet doesn’t work without power.", trigger: "subject",
+  },
+  "Internet::dative::generated-01": {
+    before: "Viele Kinder wachsen heute mit ", after: " auf.",
+    translation: "Many children today grow up with the internet.", trigger: "mit + dative",
+  },
+  "Internet::dative::generated-02": {
+    before: "Ich kenne die Adresse aus ", after: ".",
+    translation: "I know the address from the internet.", trigger: "aus + dative",
+  },
+  "Internet::accusative::generated-01": {
+    before: "Ohne ", after: " finde ich den Fahrplan nicht.",
+    translation: "Without the internet, I can’t find the timetable.", trigger: "ohne + accusative",
+  },
+  "Internet::accusative::generated-02": {
+    before: "Wir nutzen ", after: " auch zum Lernen.",
+    translation: "We also use the internet to study.", trigger: "direct object",
+  },
+  "Richtung::nominative::generated-01": {
+    before: "Jetzt stimmt ", after: ".",
+    translation: "Now we’re going in the right direction.", trigger: "subject",
+  },
+  "Richtung::nominative::generated-02": {
+    before: "Auf der Karte ist ", after: " mit einem Pfeil markiert.",
+    translation: "The direction is marked with an arrow on the map.", trigger: "subject",
+  },
+  "Richtung::dative::generated-01": {
+    before: "Aus ", after: " kommt der Wind.",
+    translation: "The wind is coming from that direction.", trigger: "aus + dative",
+  },
+  "Richtung::dative::generated-02": {
+    before: "In ", after: " sehe ich ein Licht.",
+    translation: "I can see a light in that direction.", trigger: "in + dative (location)",
+  },
+  "Buch::nominative::generated-01": {
+    before: "Neben dem Bett liegt ", after: ".",
+    translation: "The book is next to the bed.", trigger: "subject",
+  },
+  "Buch::nominative::generated-02": {
+    before: "Heute erscheint ", after: " auch auf Deutsch.",
+    translation: "The book also comes out in German today.", trigger: "subject",
+  },
+  "Buch::dative::generated-01": {
+    before: "Auf ", after: " liegt ein Stift.",
+    translation: "There’s a pen on the book.", trigger: "auf + dative (location)",
+  },
+  "Buch::dative::generated-02": {
+    before: "Aus ", after: " lese ich dir heute vor.",
+    translation: "I’ll read to you from the book today.", trigger: "aus + dative",
+  },
+  "Buch::accusative::generated-01": {
+    before: "Ich bringe ", after: " morgen zurück.",
+    translation: "I’ll return the book tomorrow.", trigger: "direct object",
+  },
+  "Buch::accusative::generated-02": {
+    before: "Kannst du ", after: " bitte ins Regal stellen?",
+    translation: "Could you put the book on the shelf, please?", trigger: "direct object",
+  },
   "Mitte::nominative::generated-01": {
     before: "Auf dem Plan ist ", after: " des Tisches markiert.",
     translation: "The center of the table is marked on the plan.", trigger: "subject",
