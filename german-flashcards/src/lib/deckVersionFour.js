@@ -415,7 +415,7 @@ const RAW_NOUNS = [
   ["Unbedenklichkeit", "die", "safety / harmlessness", "C1"],
   ["Verhältnismäßigkeit", "die", "proportionality", "C1"],
   ["Verursacherprinzip", "das", "polluter-pays principle", "C1"],
-  ["Vollziehbarkeit", "die", "executability", "C1"],
+  ["Vollziehbarkeit", "die", "enforceability (legal or administrative)", "C1", "Vollziehbarkeit::executability"],
   ["Vorhersehbarkeit", "die", "foreseeability", "C1"],
   ["Wirkungsgrad", "der", "efficiency", "C1"],
   ["Zumutbarkeit", "die", "reasonableness", "C1"],
@@ -425,8 +425,9 @@ const RAW_NOUNS = [
 
 const SOURCE = "Goethe vocabulary framework cross-check; German corpus frequency tranche; case content review pending";
 
-export const VERSION_FOUR_NOUNS = RAW_NOUNS.map(([noun, gender, en, cefr], index) => ({
+export const VERSION_FOUR_NOUNS = RAW_NOUNS.map(([noun, gender, en, cefr, idKey], index) => ({
   seedVersion: 4,
+  ...(idKey ? { idKey } : {}),
   noun,
   gender,
   en,

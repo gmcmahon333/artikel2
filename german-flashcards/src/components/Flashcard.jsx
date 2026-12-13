@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import SenseIcon from "./SenseIcon.jsx";
+import { articlePresentation } from "../lib/articlePresentation.js";
 import GradeBar from "./GradeBar.jsx";
 import { nounImageUrl } from "../lib/nounImages.js";
 
@@ -13,7 +15,8 @@ export default function Flashcard({
   onChooseArticle,
   onGradeMeaning,
 }) {
-  const imageUrl = nounImageUrl(card);
+  const { visual, genderHint, note, definiteNoun } = articlePresentation(card);
+  const imageUrl = visual || genderHint ? null : nounImageUrl(card);
   const [imageFailed, setImageFailed] = useState(false);
   const nounRef = useRef(null);
   const needsNounFit = card.noun.length > 14;
@@ -47,7 +50,7 @@ export default function Flashcard({
       active = false;
       observer.disconnect();
     };
-  }, [card.noun, needsNounFit, revealed]);
+  }, [card.noun, definiteNoun, needsNounFit, revealed]);
 
   return (
     <div
@@ -67,6 +70,15 @@ export default function Flashcard({
               : "Welcher Artikel?"}
         </p>
 
+        {(visual || genderHint) && (
+          <div className="card__pictograms">
+            {visual && <SenseIcon visual={visual} />}
+            {genderHint && <SenseIcon small visual={{
+              icon: genderHint, description: genderHint === "male" ? "Männliche Person" : "Weibliche Person",
+            }} />}
+          </div>
+        )}
+
         {imageUrl && !imageFailed && (
           <div className="card__visual">
             <img
@@ -85,11 +97,12 @@ export default function Flashcard({
           className={`card__noun${needsNounFit ? " card__noun--fit" : ""}`}
         >
           {revealed && <span className="card__article">{ARTICLE_LABEL[card.gender]} </span>}
-          {card.noun}
+          {revealed ? definiteNoun : card.noun}
         </h1>
 
         <div className="card__answer" aria-hidden={!revealed}>
-          <span className="card__en">{card.en}</span>
+          {revealed && <span className="card__en">{card.en}</span>}
+          {revealed && note && <p className="card__sense-note">{note}</p>}
         </div>
       </div>
 
