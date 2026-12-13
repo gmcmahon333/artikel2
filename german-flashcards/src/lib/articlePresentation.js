@@ -1,11 +1,17 @@
+import { ARTIKEL_SENSE_KEY, MULTI_ARTICLE_GROUPS, SENSE_CUES } from "./multiArticleSenses.js";
 import { loadSeed, seedCardId } from "./deck.js";
 
 // Attach presentation to a specific deck entry, not its spelling: two
 // homographs can use different cues without affecting either study history.
 const CUES = {
+  "Dame::lady": ["female", "Symbol für eine weibliche Person"],
+  "Klima::climate": ["weather", "Sonne und Wolke"],
+  "Foto::photo": ["picture", "Ein gerahmtes Bild mit Bergen"],
+  "Freiwillige::volunteer (f)": ["female", "Symbol für eine weibliche Person"],
   "Steuer::tax": ["receipt", "Beleg mit Prozentzeichen", "das Steuer (steering wheel / helm)"],
   "Leiter::ladder / leader": ["leader", "Eine Person vor einer Gruppe", "die Leiter (ladder)"],
   "Gehalt::salary": ["pay", "Monatskalender mit Eurozeichen", "der Gehalt (content / substance)"],
+  "Viertel::music": ["quarter-note", "Eine Note mit ausgefülltem Kopf und Notenhals", "das Viertel (quarter / neighborhood)"],
   "Viertel::quarter / neighborhood": ["district", "Mehrere Häuser auf einem Stadtplan", "die Viertel (quarter note, music)"],
   "Teil::part": ["part", "Ein Abschnitt eines Kreises", "das Teil (item / separate component; meanings can overlap)"],
   "Junge::boy": ["child", "Ein Kind neben einer größeren Person", "das Junge (young animal)"],
@@ -50,12 +56,28 @@ const NOTES = {
   "Hilfe::help": "Plural: Hilfen (aids or forms of assistance).",
 };
 
-const wordsById = new Map(loadSeed().map((word) => [seedCardId(word), word]));
+const deck = loadSeed();
+const wordsById = new Map(deck.map((word) => [seedCardId(word), word]));
+const wordsBySense = new Map(deck.map((word) => [ARTIKEL_SENSE_KEY(word), word]));
+const groupBySense = new Map(MULTI_ARTICLE_GROUPS.flatMap(
+  (keys) => keys.map((key) => [key, keys])
+));
+
+export function matchesArticle(card, article) {
+  return article === card.gender || Boolean(wordsById.get(card.id)?.articleVariants?.includes(article));
+}
 
 export function articlePresentation(card) {
   const word = wordsById.get(card.id);
-  const key = word && (word.idKey || `${word.noun}::${word.en}`);
-  const cue = key ? CUES[key] : null;
+  const key = word && ARTIKEL_SENSE_KEY(word);
+  const cue = key && (SENSE_CUES.get(key) || CUES[key]);
+  const others = groupBySense.get(key)?.filter((other) => other !== key)
+    .map((other) => wordsBySense.get(other)).filter(Boolean);
+  const note = others?.length
+    ? `Other ${others.length === 1 ? "meaning" : "cards"}: ${others.map((other) =>
+        `${other.nominative || `${other.gender} ${other.noun}`} (${other.en})`
+      ).join("; ")}`
+    : (NOTES[key] || (cue?.[2] ? `Other meaning: ${cue[2]}` : null));
   // Grammatical gender is not necessarily natural gender (e.g. die Person,
   // das Kind). Use the authored person-sense labels, never the article alone.
   const person = /\(([mf])\)$/.exec(word?.en || "")?.[1];
@@ -66,8 +88,9 @@ export function articlePresentation(card) {
     : card.noun;
   return {
     definiteNoun,
-    genderHint,
+    genderHint: cue?.[0] === genderHint || cue?.[0]?.startsWith("greens-") ? null : genderHint,
     visual: cue ? { icon: cue[0], description: cue[1] } : null,
-    note: cue ? `Other meaning: ${cue[2]}` : NOTES[key] || null,
+    articleVariants: word?.articleVariants || [],
+    note,
   };
 }

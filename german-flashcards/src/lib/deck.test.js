@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { ADDITIONAL_SENSE_WORDS } from "./multiArticleSenses.js";
 import { loadSeed, seedAdditionsFor, seedCardId } from "./deck.js";
 
-test("version four expands Artikel to 1,500 nouns", () => {
+test("Artikel retains the original 1,500 cards and appends the reviewed senses", () => {
   const words = loadSeed();
-  assert.equal(words.length, 1500);
+  assert.equal(words.length, 1501 + ADDITIONAL_SENSE_WORDS.length);
+  assert.equal(words.filter((word) => word.seedVersion === 5).length, 1);
   assert.equal(words.filter((word) => word.seedVersion === 2).length, 168);
   assert.equal(words.filter((word) => word.seedVersion === 3).length, 1000);
   assert.equal(words.filter((word) => word.seedVersion === 4).length, 332);
@@ -51,7 +53,7 @@ test("a version-two deck receives the complete later seed batches", () => {
   const additions = seedAdditionsFor(oldCards);
 
   assert.ok(additions.length > 0);
-  assert.deepEqual(new Set(additions.map((word) => word.seedVersion)), new Set([3, 4]));
+  assert.deepEqual(new Set(additions.map((word) => word.seedVersion)), new Set([3, 4, 5, 6]));
 });
 
 test("an installed batch is not restored after one card is deleted", () => {
@@ -59,7 +61,7 @@ test("an installed batch is not restored after one card is deleted", () => {
   const installedWords = [
     ...loadSeed().filter((word) => word.seedVersion === 2),
     ...versionThree.slice(1),
-    ...loadSeed().filter((word) => word.seedVersion === 4),
+    ...loadSeed().filter((word) => word.seedVersion >= 4),
   ];
   const cards = installedWords.map((word) => ({
     id: seedCardId(word),
@@ -70,13 +72,14 @@ test("an installed batch is not restored after one card is deleted", () => {
   assert.deepEqual(seedAdditionsFor(cards), []);
 });
 
-test("an installed version-three deck receives exactly version four", () => {
+test("an installed version-three deck receives all later additions", () => {
   const cards = loadSeed()
     .filter((word) => word.seedVersion < 4)
     .map((word) => ({ id: seedCardId(word), noun: word.noun, en: word.en }));
   const additions = seedAdditionsFor(cards);
-  assert.equal(additions.length, 332);
-  assert.ok(additions.every((word) => word.seedVersion === 4));
+  assert.equal(additions.length, 333 + ADDITIONAL_SENSE_WORDS.length);
+  assert.equal(additions.filter((word) => word.seedVersion === 4).length, 332);
+  assert.equal(additions.filter((word) => word.seedVersion === 5).length, 1);
 });
 
 test("the lexicon extends beyond S without suspicious same-letter runs", () => {

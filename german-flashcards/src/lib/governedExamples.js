@@ -2,7 +2,11 @@ import { loadSeed, seedCardId } from "./deck.js";
 import { GRAMMAR_RULE_BY_LEMMA } from "./grammarRules.js";
 
 const CASES = ["nominative", "dative", "accusative"];
-const words = new Map(loadSeed().map((word) => [word.noun, word]));
+// Noun-only rule specs target the existing grammar deck. An Artikel-only
+// homograph must not replace an already-authored noun's meaning or forms.
+const words = new Map(loadSeed()
+  .filter((word) => word.casePracticeStatus !== "pending")
+  .map((word) => [word.noun, word]));
 
 function example(id, noun, grammaticalCase, before, after, translation, governor, ruleType) {
   const word = words.get(noun);

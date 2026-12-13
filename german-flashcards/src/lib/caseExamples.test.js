@@ -35,9 +35,10 @@ test("case example library covers every noun with two examples per practiced cas
 
 test("new Artikel nouns stay out of Fälle until content review", async () => {
   const { loadSeed, seedCardId } = await import("./deck.js");
+  const { ADDITIONAL_SENSE_WORDS } = await import("./multiArticleSenses.js");
   const pending = loadSeed().filter((word) => word.casePracticeStatus === "pending");
   const caseIds = new Set(CASE_EXAMPLES.map((example) => example.nounId));
-  assert.equal(pending.length, 332);
+  assert.equal(pending.length, 333 + ADDITIONAL_SENSE_WORDS.length);
   assert.ok(pending.every((word) => !caseIds.has(seedCardId(word))));
 });
 
