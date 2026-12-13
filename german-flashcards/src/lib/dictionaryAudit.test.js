@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { articlePresentation } from "./articlePresentation.js";
+import { articlePresentation, matchesArticle } from "./articlePresentation.js";
+import { ADDITIONAL_SENSE_WORDS, ARTIKEL_SENSE_KEY, MULTI_ARTICLE_GROUPS } from "./multiArticleSenses.js";
+import { SENSE_ICON_PATHS } from "./senseIconPaths.js";
 import { loadSeed, seedAdditionsFor, seedCardId } from "./deck.js";
 import { CASE_EXAMPLES, CASE_EXAMPLE_CANDIDATES } from "./caseExamples.js";
 import { GOVERNED_EXAMPLES } from "./governedExamples.js";
@@ -66,4 +68,42 @@ test("both Viertel senses are distinct cards; an existing deck installs only the
   assert.ok(cases.every((example) => example.nounId === district.id));
   assert.deepEqual(seedAdditionsFor(deck.filter((word) => word.id !== music.id)).map(seedCardId), [music.id]);
   assert.deepEqual(seedAdditionsFor(deck), []);
+});
+
+test("all reviewed article contrasts have independent cards and visually distinct cues", () => {
+  const bySense = new Map(deck.map((word) => [ARTIKEL_SENSE_KEY(word), word]));
+  const allKeys = MULTI_ARTICLE_GROUPS.flat();
+  assert.equal(new Set(allKeys).size, allKeys.length);
+  for (const group of MULTI_ARTICLE_GROUPS) {
+    const cues = new Set();
+    const genders = new Set();
+    for (const key of group) {
+      const word = bySense.get(key);
+      assert.ok(word, key);
+      const { visual, genderHint, note } = articlePresentation(word);
+      const icon = visual?.icon || genderHint;
+      assert.ok(icon && SENSE_ICON_PATHS[icon], key);
+      assert.ok(!cues.has(icon), `Repeated cue for ${key}`);
+      assert.match(note, /Other (meaning|cards):/);
+      assert.ok(matchesArticle(word, word.gender), key);
+      cues.add(icon);
+      genders.add(word.gender);
+    }
+    assert.ok(genders.size > 1, group.join(", "));
+  }
+});
+
+test("the original deck receives only the new sense IDs, idempotently", () => {
+  const old = deck.filter((word) => word.seedVersion <= 4);
+  const additions = seedAdditionsFor(old);
+  assert.equal(additions.length, 1 + ADDITIONAL_SENSE_WORDS.length);
+  assert.ok(additions.every((word) => word.casePracticeStatus === "pending"));
+  assert.ok(additions.every((word) => /^https:\/\//.test(word.sourceVerification)));
+  assert.equal(new Set([...old.map(seedCardId), ...additions.map(seedCardId)]).size, deck.length);
+  assert.deepEqual(seedAdditionsFor(deck), []);
+  const marsh = deck.find((word) => word.idKey === "Bruch::marsh");
+  assert.ok(matchesArticle(marsh, "der"));
+  assert.ok(matchesArticle(marsh, "das"));
+  assert.equal(matchesArticle(marsh, "die"), false);
+  assert.equal(matchesArticle(words.get("Bruch"), "das"), false);
 });

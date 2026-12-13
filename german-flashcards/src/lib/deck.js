@@ -4,9 +4,10 @@
 // display it yet. Seed versions let existing users receive new batches without
 // rebuilding cards or losing FSRS review state.
 
+import { ADDITIONAL_SENSE_WORDS } from "./multiArticleSenses.js";
 import { VERSION_FOUR_NOUNS } from "./deckVersionFour.js";
 
-export const CURRENT_DECK_VERSION = 5;
+export const CURRENT_DECK_VERSION = 6;
 
 export const SEED = [
   {"seedVersion":2,"noun":"Zeit","gender":"die","plural":"Zeiten","nominative":"die Zeit","genitive":"der Zeit","dative":"der Zeit","accusative":"die Zeit","cefr":"A1","frequencyRank":1,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"time"},
@@ -22,7 +23,7 @@ export const SEED = [
   {"seedVersion":2,"noun":"Stadt","gender":"die","plural":"Städte","nominative":"die Stadt","genitive":"der Stadt","dative":"der Stadt","accusative":"die Stadt","cefr":"A1","frequencyRank":11,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"city"},
   {"seedVersion":3,"noun":"Recht","gender":"das","plural":"Rechte","nominative":"das Recht","genitive":"des Rechtes","dative":"dem Recht","accusative":"das Recht","cefr":"A1","frequencyRank":12,"sourceVerification":"WiktionaryDE morphology cross-check; German corpus frequency ranked; Merriam-Webster individual check pending","en":"right / law"},
   {"seedVersion":2,"noun":"Geld","gender":"das","plural":"Gelder","nominative":"das Geld","genitive":"des Geldes","dative":"dem Geld","accusative":"das Geld","cefr":"A1","frequencyRank":13,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"money"},
-  {"seedVersion":2,"noun":"Teil","gender":"der","plural":"Teile","nominative":"der Teil","genitive":"des Teils","dative":"dem Teil","accusative":"den Teil","cefr":"A1","frequencyRank":14,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"part"},
+  {"seedVersion":2,"noun":"Teil","idKey":"Teil::part","gender":"der","plural":"Teile","nominative":"der Teil","genitive":"des Teils","dative":"dem Teil","accusative":"den Teil","cefr":"A1","frequencyRank":14,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"part / portion of a whole"},
   {"seedVersion":2,"noun":"Frage","gender":"die","plural":"Fragen","nominative":"die Frage","genitive":"der Frage","dative":"der Frage","accusative":"die Frage","cefr":"A1","frequencyRank":15,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"question"},
   {"seedVersion":2,"noun":"Arbeit","gender":"die","plural":"Arbeiten","nominative":"die Arbeit","genitive":"der Arbeit","dative":"der Arbeit","accusative":"die Arbeit","cefr":"A1","frequencyRank":16,"sourceVerification":"Legacy deck reviewed; corpus metadata added; Merriam-Webster individual check pending","en":"work"},
   {"seedVersion":3,"noun":"Paar","gender":"das","plural":"Paare","nominative":"das Paar","genitive":"des Paares","dative":"dem Paar","accusative":"das Paar","cefr":"A1","frequencyRank":17,"sourceVerification":"WiktionaryDE morphology cross-check; corpus frequency ranked; Merriam-Webster individual check pending","en":"couple / pair"},
@@ -1193,7 +1194,7 @@ const VERSION_FIVE_SENSES = [
     dative: "der Viertel",
     accusative: "die Viertel",
     cefr: "B1",
-    sourceVerification: "Duden: https://www.duden.de/rechtschreibung/Viertel_Note",
+    sourceVerification: "https://www.duden.de/rechtschreibung/Viertel_Note",
     casePracticeStatus: "pending",
   },
 ];
@@ -1202,7 +1203,7 @@ export function loadSeed() {
   const seen = new Set();
   const seenNouns = new Set();
   const out = [];
-  for (const word of [...SEED, ...VERSION_FOUR_NOUNS, ...VERSION_FIVE_SENSES]) {
+  for (const word of [...SEED, ...VERSION_FOUR_NOUNS, ...VERSION_FIVE_SENSES, ...ADDITIONAL_SENSE_WORDS]) {
     // Corrected records can intentionally converge on the same modern noun.
     // Their legacy idKey keeps both learner schedules stable and distinct.
     const key = word.idKey || `${word.noun}::${word.en}`;

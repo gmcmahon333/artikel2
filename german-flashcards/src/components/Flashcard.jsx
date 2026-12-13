@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import SenseIcon from "./SenseIcon.jsx";
-import { articlePresentation } from "../lib/articlePresentation.js";
+import { articlePresentation, matchesArticle } from "../lib/articlePresentation.js";
 import GradeBar from "./GradeBar.jsx";
 import { nounImageUrl } from "../lib/nounImages.js";
 
@@ -15,7 +15,7 @@ export default function Flashcard({
   onChooseArticle,
   onGradeMeaning,
 }) {
-  const { visual, genderHint, note, definiteNoun } = articlePresentation(card);
+  const { visual, genderHint, articleVariants, note, definiteNoun } = articlePresentation(card);
   const imageUrl = visual || genderHint ? null : nounImageUrl(card);
   const [imageFailed, setImageFailed] = useState(false);
   const nounRef = useRef(null);
@@ -103,14 +103,15 @@ export default function Flashcard({
         <div className="card__answer" aria-hidden={!revealed}>
           {revealed && <span className="card__en">{card.en}</span>}
           {revealed && note && <p className="card__sense-note">{note}</p>}
+          {revealed && articleVariants.length > 0 && <p className="card__sense-note">Auch möglich: {articleVariants.join(", ")} {card.noun}</p>}
         </div>
       </div>
 
       <div className="articles" role="group" aria-label="Deutschen Artikel auswählen">
         {Object.keys(ARTICLE_LABEL).map((article, index) => {
           const chosen = selectedArticle === article;
-          const correct = revealed && article === card.gender;
-          const showChosen = chosen && (!revealed || article === card.gender);
+          const correct = revealed && matchesArticle(card, article);
+          const showChosen = chosen && (!revealed || correct);
           return (
             <button
               key={article}
@@ -129,7 +130,7 @@ export default function Flashcard({
       {revealed && (
         <div className="grades">
           <p className="article-result" data-gender={card.gender}>
-            {selectedArticle === card.gender ? "Richtiger Artikel" : `Richtiger Artikel: ${card.gender}`}
+            {selectedArticle === card.gender ? "Richtiger Artikel" : `Auch richtig: ${selectedArticle}`}
           </p>
           <GradeBar
             label="Wie gut kanntest du die Bedeutung?"

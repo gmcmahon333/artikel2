@@ -9,6 +9,7 @@ import RuleFlashcard from "./components/RuleFlashcard.jsx";
 import { CASE_EXAMPLES } from "./lib/caseExamples.js";
 import { GOVERNED_EXAMPLES } from "./lib/governedExamples.js";
 import { orderArticleCards, orderCaseCards, orderRuleCards } from "./lib/learningOrder.js";
+import { matchesArticle } from "./lib/articlePresentation.js";
 import { loadSeed, seedCardId } from "./lib/deck.js";
 import { supabase, hasSupabase, initialAuthCallback } from "./lib/supabaseClient.js";
 import { readRecoveryUser, writeRecoveryUser } from "./lib/passwordRecovery.js";
@@ -209,7 +210,7 @@ export default function App() {
   const chooseArticle = useCallback(
     (article) => {
       if (revealed || !current) return;
-      const correct = article === current.gender;
+      const correct = matchesArticle(current, article);
       if (!correct) {
         setAGrade(RATING.MISSED);
         setSelectedArticle(null);
