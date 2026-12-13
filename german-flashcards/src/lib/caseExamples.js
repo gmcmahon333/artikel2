@@ -354,6 +354,8 @@ const PACKAGE_4_REVIEWER = "geoffrey-email-package-4";
 const PACKAGE_4_REVIEWED_AT = "2026-08-23T14:04:17.000Z";
 const PACKAGE_5_REVIEWER = "geoffrey-email-package-5";
 const PACKAGE_5_REVIEWED_AT = "2026-08-26T00:00:00.000Z";
+const PACKAGE_6_REVIEWER = "geoffrey-email-package-6";
+const PACKAGE_6_REVIEWED_AT = "2026-08-31T21:11:07.000Z";
 
 const SUPPLEMENTAL_CASE_EXAMPLES = PILOT.flatMap(([noun, en, semanticType]) => {
   const word = seedByKey.get(`${noun}::${en}`);
@@ -484,17 +486,161 @@ const PACKAGE_5_SENTENCES = new Map([
   ["Musik::accusative::generated-02", ["Der Film verwendet die Musik sehr sparsam.", "The film uses the music very sparingly."]],
 ]);
 
+const PACKAGE_6_SENTENCES = new Map([
+  ["Wasser::nominative::generated-01", ["Das Wasser kocht bereits.", "The water is already boiling."]],
+  ["Wasser::nominative::generated-02", ["Das Wasser im See ist sehr klar.", "The water in the lake is very clear."]],
+  ["Wasser::dative::generated-01", ["Mit dem Wasser gießt sie die Blumen.", "She waters the flowers with the water."]],
+  ["Wasser::dative::generated-02", ["In dem Wasser schwimmen kleine Fische.", "Small fish are swimming in the water."]],
+  ["Wasser::accusative::generated-01", ["Bitte trink das Wasser langsam.", "Please drink the water slowly."]],
+  ["Wasser::accusative::generated-02", ["Der Hund verschüttet das Wasser.", "The dog spills the water."]],
+  ["Ort::nominative::generated-01", ["Der Ort liegt direkt am Meer.", "The place is located right by the sea."]],
+  ["Ort::nominative::generated-02", ["Der Ort ist für seine Altstadt bekannt.", "The town is known for its old town."]],
+  ["Ort::dative::generated-01", ["An dem Ort treffen wir uns morgen.", "We will meet at that place tomorrow."]],
+  ["Ort::dative::generated-02", ["Von dem Ort aus sieht man die Berge.", "From that place, you can see the mountains."]],
+  ["Ort::accusative::generated-01", ["Wir besuchen den Ort jedes Jahr.", "We visit the place every year."]],
+  ["Ort::accusative::generated-02", ["Die Polizei durchsucht den Ort sorgfältig.", "The police search the location carefully."]],
+  ["Junge::nominative::generated-01", ["Der Junge wartet vor der Schule.", "The boy is waiting in front of the school."]],
+  ["Junge::nominative::generated-02", ["Der Junge trägt eine rote Jacke.", "The boy is wearing a red jacket."]],
+  ["Junge::dative::generated-01", ["Die Lehrerin hilft dem Jungen bei der Aufgabe.", "The teacher helps the boy with the task."]],
+  ["Junge::dative::generated-02", ["Sie gibt dem Jungen einen Apfel.", "She gives the boy an apple."]],
+  ["Junge::accusative::generated-01", ["Wir sehen den Jungen jeden Morgen.", "We see the boy every morning."]],
+  ["Junge::accusative::generated-02", ["Seine Mutter ruft den Jungen zum Essen.", "His mother calls the boy to dinner."]],
+  ["Auto::nominative::generated-01", ["Das Auto steht vor dem Haus.", "The car is parked in front of the house."]],
+  ["Auto::nominative::generated-02", ["Das Auto braucht eine Reparatur.", "The car needs a repair."]],
+  ["Auto::dative::generated-01", ["Neben dem Auto wartet ein Mann.", "A man is waiting next to the car."]],
+  ["Auto::dative::generated-02", ["Mit dem Auto fahren wir nach Berlin.", "We are driving to Berlin by car."]],
+  ["Auto::accusative::generated-01", ["Er wäscht das Auto am Samstag.", "He washes the car on Saturday."]],
+  ["Auto::accusative::generated-02", ["Sie verkauft das Auto an ihre Nachbarin.", "She sells the car to her neighbor."]],
+  ["Hand::nominative::generated-01", ["Die Hand tut nach dem Sturz weh.", "The hand hurts after the fall."]],
+  ["Hand::nominative::generated-02", ["Die Hand zittert leicht.", "The hand is trembling slightly."]],
+  ["Hand::dative::generated-01", ["In der Hand hält sie einen Schlüssel.", "She is holding a key in her hand."]],
+  ["Hand::dative::generated-02", ["Er schreibt mit der Hand.", "He writes by hand."]],
+  ["Hand::accusative::generated-01", ["Das Kind hebt die Hand.", "The child raises its hand."]],
+  ["Hand::accusative::generated-02", ["Die Ärztin untersucht die Hand.", "The doctor examines the hand."]],
+  ["Kopf::nominative::generated-01", ["Der Kopf schmerzt seit dem Morgen.", "The head has been aching since morning."]],
+  ["Kopf::dative::generated-01", ["Auf dem Kopf trägt er einen Hut.", "He is wearing a hat on his head."]],
+  ["Kopf::dative::generated-02", ["Die Sonne brennt ihm auf dem Kopf.", "The sun is beating down on his head."]],
+  ["Kopf::accusative::generated-01", ["Sie dreht den Kopf zur Tür.", "She turns her head toward the door."]],
+  ["Kopf::accusative::generated-02", ["Er stößt den Kopf an die Lampe.", "He bumps his head on the lamp."]],
+  ["Person::nominative::generated-01", ["Die Person am Fenster wartet auf uns.", "The person by the window is waiting for us."]],
+  ["Person::nominative::generated-02", ["Die Person trägt einen blauen Mantel.", "The person is wearing a blue coat."]],
+  ["Person::dative::generated-01", ["Bitte geben Sie der Person Ihren Ausweis.", "Please give the person your identification."]],
+  ["Person::dative::generated-02", ["Wir sprechen mit der Person an der Rezeption.", "We are speaking with the person at reception."]],
+  ["Person::accusative::generated-01", ["Ich kenne die Person nicht.", "I do not know the person."]],
+  ["Person::accusative::generated-02", ["Die Kamera erkennt die Person sofort.", "The camera recognizes the person immediately."]],
+  ["Kind::nominative::generated-01", ["Das Kind spielt im Garten.", "The child is playing in the garden."]],
+  ["Kind::nominative::generated-02", ["Das Kind schläft schon.", "The child is already asleep."]],
+  ["Kind::dative::generated-01", ["Der Vater liest dem Kind eine Geschichte vor.", "The father reads the child a story."]],
+  ["Kind::dative::generated-02", ["Sie hilft dem Kind beim Anziehen.", "She helps the child get dressed."]],
+  ["Kind::accusative::generated-01", ["Die Mutter holt das Kind von der Schule ab.", "The mother picks the child up from school."]],
+  ["Kind::accusative::generated-02", ["Wir hören das Kind im Nebenzimmer lachen.", "We hear the child laughing in the next room."]],
+  ["Anfang::nominative::generated-01", ["Der Anfang des Films ist sehr ruhig.", "The beginning of the film is very quiet."]],
+  ["Anfang::nominative::generated-02", ["Der Anfang fällt vielen Lernenden schwer.", "The beginning is difficult for many learners."]],
+  ["Anfang::dative::generated-01", ["Am Anfang war ich noch nervös.", "At the beginning, I was still nervous."]],
+  ["Anfang::dative::generated-02", ["Nach dem Anfang wird die Geschichte spannender.", "After the beginning, the story becomes more exciting."]],
+  ["Anfang::accusative::generated-01", ["Ich habe den Anfang des Gesprächs verpasst.", "I missed the beginning of the conversation."]],
+  ["Anfang::accusative::generated-02", ["Sie erklärt den Anfang der Geschichte noch einmal.", "She explains the beginning of the story again."]],
+  ["Straße::nominative::generated-01", ["Die Straße führt zum Bahnhof.", "The street leads to the train station."]],
+  ["Straße::nominative::generated-02", ["Die Straße ist wegen Bauarbeiten gesperrt.", "The street is closed because of construction work."]],
+  ["Straße::dative::generated-01", ["Auf der Straße spielen keine Kinder.", "No children are playing in the street."]],
+  ["Straße::accusative::generated-01", ["Wir überqueren die Straße an der Ampel.", "We cross the street at the traffic light."]],
+  ["Straße::accusative::generated-02", ["Der Bus fährt die Straße entlang.", "The bus travels along the street."]],
+  ["Mutter::nominative::generated-01", ["Die Mutter bereitet das Abendessen vor.", "The mother prepares dinner."]],
+  ["Mutter::nominative::generated-02", ["Die Mutter wartet vor dem Kindergarten.", "The mother is waiting in front of the kindergarten."]],
+  ["Mutter::dative::generated-01", ["Das Kind zeigt der Mutter sein Bild.", "The child shows its mother the picture."]],
+  ["Mutter::dative::generated-02", ["Sie telefoniert jeden Sonntag mit der Mutter.", "She speaks with her mother on the phone every Sunday."]],
+  ["Mutter::accusative::generated-01", ["Er besucht die Mutter im Krankenhaus.", "He visits his mother in the hospital."]],
+  ["Mutter::accusative::generated-02", ["Das Mädchen umarmt die Mutter.", "The girl hugs her mother."]],
+  ["Gruppe::nominative::generated-01", ["Die Gruppe trifft sich vor dem Museum.", "The group meets in front of the museum."]],
+  ["Gruppe::nominative::generated-02", ["Die Gruppe besteht aus zwölf Personen.", "The group consists of twelve people."]],
+  ["Gruppe::dative::generated-01", ["Der Reiseleiter erklärt der Gruppe den Weg.", "The tour guide explains the route to the group."]],
+  ["Gruppe::dative::generated-02", ["Sie schließt sich der Gruppe an.", "She joins the group."]],
+  ["Gruppe::accusative::generated-01", ["Der Lehrer teilt die Gruppe in zwei Teams.", "The teacher divides the group into two teams."]],
+  ["Gruppe::accusative::generated-02", ["Wir treffen die Gruppe am Eingang.", "We meet the group at the entrance."]],
+  ["Herr::nominative::generated-01", ["Der Herr an der Kasse ist sehr freundlich.", "The gentleman at the checkout is very friendly."]],
+  ["Herr::nominative::generated-02", ["Der Herr bestellt einen Kaffee.", "The gentleman orders a coffee."]],
+  ["Herr::dative::generated-01", ["Ich öffne dem Herrn die Tür.", "I open the door for the gentleman."]],
+  ["Herr::dative::generated-02", ["Die Verkäuferin zeigt dem Herrn einen Mantel.", "The saleswoman shows the gentleman a coat."]],
+  ["Herr::accusative::generated-01", ["Kennen Sie den Herrn dort?", "Do you know the gentleman over there?"]],
+  ["Herr::accusative::generated-02", ["Der Arzt ruft den Herrn ins Behandlungszimmer.", "The doctor calls the gentleman into the examination room."]],
+  ["Glück::nominative::generated-01", ["Das Glück war heute auf unserer Seite.", "Luck was on our side today."]],
+  ["Glück::nominative::generated-02", ["Das Glück der Familie ist ihr wichtiger als Geld.", "The family's happiness is more important to her than money."]],
+  ["Glück::dative::generated-01", ["Mit dem Glück kam auch neue Verantwortung.", "With the good fortune came new responsibility."]],
+  ["Glück::dative::generated-02", ["Sie konnte ihrem Glück kaum glauben.", "She could hardly believe her good fortune."]],
+  ["Glück::accusative::generated-02", ["Er sucht das Glück in der Ferne.", "He seeks happiness far from home."]],
+  ["Hilfe::dative::generated-01", ["Mit der Hilfe seiner Freunde schafft er den Umzug.", "With his friends' help, he manages the move."]],
+  ["Hilfe::dative::generated-02", ["Dank der Hilfe ist das Problem gelöst.", "Thanks to the help, the problem is solved."]],
+  ["Hilfe::accusative::generated-01", ["Sie braucht die Hilfe ihrer Nachbarn.", "She needs the help of her neighbors."]],
+  ["Hilfe::accusative::generated-02", ["Wir bieten der Familie die Hilfe sofort an.", "We offer the family help immediately."]],
+  ["Sache::nominative::generated-01", ["Die Sache ist komplizierter als gedacht.", "The matter is more complicated than expected."]],
+  ["Sache::nominative::generated-02", ["Die Sache hat sich inzwischen erledigt.", "The matter has been resolved in the meantime."]],
+  ["Sache::dative::generated-01", ["Bei der Sache geht es um viel Geld.", "The matter involves a lot of money."]],
+  ["Sache::dative::generated-02", ["Ich bin mir bei der Sache nicht sicher.", "I am not sure about the matter."]],
+  ["Sache::accusative::generated-01", ["Wir klären die Sache morgen.", "We will settle the matter tomorrow."]],
+  ["Sache::accusative::generated-02", ["Bitte lassen Sie die Sache auf sich beruhen.", "Please let the matter rest."]],
+  ["Artikel::nominative::generated-01", ["Der Artikel erschien gestern in der Zeitung.", "The article appeared in the newspaper yesterday."]],
+  ["Artikel::nominative::generated-02", ["Der Artikel erklärt das Thema verständlich.", "The article explains the topic clearly."]],
+  ["Artikel::dative::generated-01", ["In dem Artikel stehen neue Zahlen.", "The article contains new figures."]],
+  ["Artikel::dative::generated-02", ["Unter dem Artikel stehen viele Kommentare.", "There are many comments below the article."]],
+  ["Artikel::accusative::generated-01", ["Ich lese den Artikel heute Abend.", "I will read the article this evening."]],
+  ["Artikel::accusative::generated-02", ["Die Redaktion kürzt den Artikel.", "The editorial team shortens the article."]],
+  ["Politik::nominative::generated-01", ["Die Politik bestimmt viele Bereiche des Alltags.", "Politics shapes many areas of everyday life."]],
+  ["Politik::nominative::generated-02", ["Die Politik reagiert auf die neuen Zahlen.", "The political establishment responds to the new figures."]],
+  ["Politik::dative::generated-01", ["In der Politik braucht man Geduld.", "In politics, you need patience."]],
+  ["Politik::dative::generated-02", ["Sie arbeitet seit zehn Jahren in der Politik.", "She has worked in politics for ten years."]],
+  ["Politik::accusative::generated-01", ["Viele Jugendliche interessieren sich für die Politik.", "Many young people are interested in politics."]],
+  ["Politik::accusative::generated-02", ["Die Zeitung kritisiert die Politik der Regierung.", "The newspaper criticizes the government's policies."]],
+  ["Film::nominative::generated-01", ["Der Film beginnt um acht Uhr.", "The film begins at eight o'clock."]],
+  ["Film::nominative::generated-02", ["Der Film basiert auf einer wahren Geschichte.", "The film is based on a true story."]],
+  ["Film::dative::generated-01", ["In dem Film spielt sie eine Ärztin.", "She plays a doctor in the film."]],
+  ["Film::dative::generated-02", ["Nach dem Film gehen wir noch etwas trinken.", "After the film, we are going out for a drink."]],
+  ["Film::accusative::generated-01", ["Wir sehen den Film heute Abend.", "We are watching the film this evening."]],
+  ["Film::accusative::generated-02", ["Die Kritiker empfehlen den Film.", "The critics recommend the film."]],
+  ["Laut::nominative::generated-01", ["Der Laut kommt aus dem Keller.", "The sound is coming from the basement."]],
+  ["Laut::nominative::generated-02", ["Der Laut wiederholt sich jede Nacht.", "The sound repeats every night."]],
+  ["Laut::dative::generated-01", ["An dem Laut erkennt sie den Vogel.", "She recognizes the bird by the sound."]],
+  ["Laut::dative::generated-02", ["Nach dem Laut wird es plötzlich still.", "After the sound, it suddenly becomes quiet."]],
+  ["Arbeitsgruppe::nominative::generated-01", ["Die Arbeitsgruppe trifft sich jeden Dienstag.", "The working group meets every Tuesday."]],
+  ["Arbeitsgruppe::nominative::generated-02", ["Die Arbeitsgruppe entwickelt einen neuen Plan.", "The working group develops a new plan."]],
+  ["Arbeitsgruppe::dative::generated-01", ["Der Chef gibt der Arbeitsgruppe mehr Zeit.", "The manager gives the working group more time."]],
+  ["Arbeitsgruppe::dative::generated-02", ["Sie arbeitet seit Januar mit der Arbeitsgruppe.", "She has worked with the working group since January."]],
+  ["Arbeitsgruppe::accusative::generated-01", ["Die Universität gründet die Arbeitsgruppe im Herbst.", "The university establishes the working group in the fall."]],
+  ["Arbeitsgruppe::accusative::generated-02", ["Der Bericht erwähnt die Arbeitsgruppe mehrfach.", "The report mentions the working group several times."]],
+  ["Internet::nominative::generated-01", ["Das Internet funktioniert heute wieder.", "The internet is working again today."]],
+]);
+
 function package5Record(key, target) {
-  const approved = PACKAGE_5_SENTENCES.get(key);
+  const packageNumber = PACKAGE_6_SENTENCES.has(key) ? 6 : PACKAGE_5_SENTENCES.has(key) ? 5 : null;
+  const approved = PACKAGE_6_SENTENCES.get(key) || PACKAGE_5_SENTENCES.get(key);
   if (!approved) return null;
   const [sentence, translation] = approved;
-  const targetIndex = sentence.toLocaleLowerCase("de").indexOf(target.toLocaleLowerCase("de"));
+  let displayTarget = target;
+  let targetIndex = sentence.toLocaleLowerCase("de").indexOf(target.toLocaleLowerCase("de"));
+  if (targetIndex < 0 && target.startsWith("dem ")) {
+    const noun = target.slice(4);
+    const contraction = ["am", "im", "vom", "zum"]
+      .map((article) => `${article} ${noun}`)
+      .find((phrase) => sentence.toLocaleLowerCase("de").includes(phrase.toLocaleLowerCase("de")));
+    if (contraction) {
+      targetIndex = sentence.toLocaleLowerCase("de").indexOf(contraction.toLocaleLowerCase("de"));
+      displayTarget = sentence.slice(targetIndex, targetIndex + contraction.length);
+    }
+  }
+  if (targetIndex < 0) {
+    const noun = target.split(" ").at(-1);
+    const phraseMatch = sentence.match(new RegExp(`[\\p{L}]+\\s+${noun}`, "iu"));
+    if (phraseMatch) {
+      targetIndex = phraseMatch.index;
+      displayTarget = phraseMatch[0];
+    }
+  }
   if (targetIndex < 0) throw new Error(`Package 5 sentence does not contain target: ${key}`);
   return {
     before: sentence.slice(0, targetIndex),
-    after: sentence.slice(targetIndex + target.length),
-    displayTarget: sentence.slice(targetIndex, targetIndex + target.length),
+    after: sentence.slice(targetIndex + displayTarget.length),
+    displayTarget: sentence.slice(targetIndex, targetIndex + displayTarget.length),
     translation,
+    packageNumber,
     trigger: key.includes("::dative::") ? "dative usage" : key.includes("::accusative::") ? "direct object" : "subject",
   };
 }
@@ -503,6 +649,67 @@ function package5Record(key, target) {
 // valid but semantically unnatural with a particular noun. Keys include the
 // generated frame ID so learner scheduling remains unchanged.
 const GENERATED_EXAMPLE_OVERRIDES = {
+  // Noun-specific A1 rewrites, ordered by corpus rank; editorial review pending.
+  "Internet::nominative::generated-02": {
+    before: "Ohne Strom funktioniert ", after: " bei uns nicht.",
+    translation: "Our internet doesn’t work without power.", trigger: "subject",
+  },
+  "Internet::dative::generated-01": {
+    before: "Viele Kinder wachsen heute mit ", after: " auf.",
+    translation: "Many children today grow up with the internet.", trigger: "mit + dative",
+  },
+  "Internet::dative::generated-02": {
+    before: "Ich kenne die Adresse aus ", after: ".",
+    translation: "I know the address from the internet.", trigger: "aus + dative",
+  },
+  "Internet::accusative::generated-01": {
+    before: "Ohne ", after: " finde ich den Fahrplan nicht.",
+    translation: "Without the internet, I can’t find the timetable.", trigger: "ohne + accusative",
+  },
+  "Internet::accusative::generated-02": {
+    before: "Wir nutzen ", after: " auch zum Lernen.",
+    translation: "We also use the internet to study.", trigger: "direct object",
+  },
+  "Richtung::nominative::generated-01": {
+    before: "Jetzt stimmt ", after: ".",
+    translation: "Now we’re going in the right direction.", trigger: "subject",
+  },
+  "Richtung::nominative::generated-02": {
+    before: "Auf der Karte ist ", after: " mit einem Pfeil markiert.",
+    translation: "The direction is marked with an arrow on the map.", trigger: "subject",
+  },
+  "Richtung::dative::generated-01": {
+    before: "Aus ", after: " kommt der Wind.",
+    translation: "The wind is coming from that direction.", trigger: "aus + dative",
+  },
+  "Richtung::dative::generated-02": {
+    before: "In ", after: " sehe ich ein Licht.",
+    translation: "I can see a light in that direction.", trigger: "in + dative (location)",
+  },
+  "Buch::nominative::generated-01": {
+    before: "Neben dem Bett liegt ", after: ".",
+    translation: "The book is next to the bed.", trigger: "subject",
+  },
+  "Buch::nominative::generated-02": {
+    before: "Heute erscheint ", after: " auch auf Deutsch.",
+    translation: "The book also comes out in German today.", trigger: "subject",
+  },
+  "Buch::dative::generated-01": {
+    before: "Auf ", after: " liegt ein Stift.",
+    translation: "There’s a pen on the book.", trigger: "auf + dative (location)",
+  },
+  "Buch::dative::generated-02": {
+    before: "Aus ", after: " lese ich dir heute vor.",
+    translation: "I’ll read to you from the book today.", trigger: "aus + dative",
+  },
+  "Buch::accusative::generated-01": {
+    before: "Ich bringe ", after: " morgen zurück.",
+    translation: "I’ll return the book tomorrow.", trigger: "direct object",
+  },
+  "Buch::accusative::generated-02": {
+    before: "Kannst du ", after: " bitte ins Regal stellen?",
+    translation: "Could you put the book on the shelf, please?", trigger: "direct object",
+  },
   "Mitte::nominative::generated-01": {
     before: "Auf dem Plan ist ", after: " des Tisches markiert.",
     translation: "The center of the table is marked on the plan.", trigger: "subject",
@@ -662,10 +869,10 @@ const GENERATED_CASE_EXAMPLES = loadSeed()
         cefr: word.cefr,
         frequencyRank: word.frequencyRank,
         status: isApproved ? "verified" : "candidate",
-        reviewer: isApproved ? (isPackage5Approved ? PACKAGE_5_REVIEWER : PACKAGE_4_APPROVED_IDS.has(id) ? PACKAGE_4_REVIEWER : PACKAGE_3_REVIEWER) : null,
-        reviewedAt: isApproved ? (isPackage5Approved ? PACKAGE_5_REVIEWED_AT : PACKAGE_4_APPROVED_IDS.has(id) ? PACKAGE_4_REVIEWED_AT : PACKAGE_3_REVIEWED_AT) : null,
+        reviewer: isApproved ? (package5?.packageNumber === 6 ? PACKAGE_6_REVIEWER : isPackage5Approved ? PACKAGE_5_REVIEWER : PACKAGE_4_APPROVED_IDS.has(id) ? PACKAGE_4_REVIEWER : PACKAGE_3_REVIEWER) : null,
+        reviewedAt: isApproved ? (package5?.packageNumber === 6 ? PACKAGE_6_REVIEWED_AT : isPackage5Approved ? PACKAGE_5_REVIEWED_AT : PACKAGE_4_APPROVED_IDS.has(id) ? PACKAGE_4_REVIEWED_AT : PACKAGE_3_REVIEWED_AT) : null,
         reviewNotes: isApproved
-          ? `Approved by editorial review in Fälle-Prüfung package ${isPackage5Approved ? "5" : PACKAGE_4_APPROVED_IDS.has(id) ? "4" : "3"}.`
+          ? `Approved by editorial review in Fälle-Prüfung package ${package5?.packageNumber || (PACKAGE_4_APPROVED_IDS.has(id) ? "4" : "3")}.`
           : isNounSpecific
             ? "Noun-specific candidate; editorial review pending."
             : "Shared boilerplate frame; noun-specific rewrite required before editorial review.",
@@ -685,13 +892,11 @@ export function boilerplateCaseExamples(examples = CASE_EXAMPLE_CANDIDATES) {
   );
 }
 
-const BOILERPLATE_CASE_IDS = new Set(boilerplateCaseExamples().map((example) => example.id));
-
-// Only noun-specific candidates reach learners. Shared frames remain in the
-// authoring library so editors can replace them in stable CEFR/frequency order
-// without changing IDs or discarding existing schedules.
+// All authored candidates reach learners. Editorial status remains attached to
+// every record for future improvements, while explicitly rejected examples stay
+// withheld. Stable IDs preserve existing schedules as candidates are revised.
 export const CASE_EXAMPLES = CASE_EXAMPLE_CANDIDATES.filter(
-  (example) => example.status !== "rejected" && !BOILERPLATE_CASE_IDS.has(example.id)
+  (example) => example.status !== "rejected"
 );
 
 const CEFR_ORDER = new Map(["A1", "A2", "B1", "B2", "C1", "C2"].map((level, index) => [level, index]));

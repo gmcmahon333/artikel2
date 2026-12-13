@@ -102,7 +102,7 @@ test("package 3 approvals are published", () => {
 
 });
 
-test("package 4 publishes approved examples and withholds requested template rewrites", () => {
+test("package 4 keeps rewrite metadata while the release-all policy publishes candidates", () => {
   const approvedIds = new Set([
     "seed-v3-Recht%3A%3Aright%20%2F%20law-dat-supplement-01",
     "seed-v2-Seite%3A%3Aside%20%2F%20page-dat-supplement-01",
@@ -122,7 +122,7 @@ test("package 4 publishes approved examples and withholds requested template rew
   );
   assert.ok(requestedRewrites.length > 0);
   assert.ok(requestedRewrites.every((example) => example.status === "candidate"));
-  assert.ok(requestedRewrites.every((example) => !CASE_EXAMPLES.some((published) => published.id === example.id)));
+  assert.ok(requestedRewrites.every((example) => CASE_EXAMPLES.some((published) => published.id === example.id)));
 });
 
 test("noun-specific candidates replace semantically invalid generated frames", () => {
@@ -200,10 +200,23 @@ test("package 5 publishes all 60 email-approved examples with an audit trail", (
   assert.ok(reviewed.every((example) => publishedIds.has(example.id)));
 });
 
-test("learner queue excludes shared boilerplate and rewrite backlog follows CEFR then frequency", () => {
+test("package 6 publishes all 120 email-approved examples with an audit trail", () => {
+  const reviewed = CASE_EXAMPLE_CANDIDATES.filter(
+    (example) => example.reviewer === "geoffrey-email-package-6"
+  );
+  assert.equal(reviewed.length, 120);
+  assert.ok(reviewed.every((example) => example.status === "verified"));
+  assert.ok(reviewed.every((example) => example.reviewedAt));
+  const publishedIds = new Set(CASE_EXAMPLES.map((example) => example.id));
+  assert.ok(reviewed.every((example) => publishedIds.has(example.id)));
+});
+
+test("learner queue releases unreviewed shared frames and rewrite backlog follows CEFR then frequency", () => {
   const boilerplateIds = new Set(boilerplateCaseExamples().map((example) => example.id));
   assert.ok(CASE_EXAMPLES.length < CASE_EXAMPLE_CANDIDATES.length);
-  assert.ok(CASE_EXAMPLES.every((example) => !boilerplateIds.has(example.id)));
+  assert.ok(boilerplateIds.size > 0);
+  assert.ok([...boilerplateIds].every((id) => CASE_EXAMPLES.some((example) => example.id === id)));
+  assert.ok(CASE_EXAMPLES.every((example) => example.status !== "rejected"));
 
   const backlog = caseRewriteBacklog();
   assert.ok(backlog.length > 0);
@@ -258,4 +271,31 @@ test("verified status requires an auditable reviewer and timestamp", () => {
     index === 0 ? { ...example, status: "verified" } : example
   );
   assert.ok(validateCaseExamples(invalid).some((error) => /needs reviewer and reviewedAt/.test(error)));
+});
+
+test("high-frequency A1 rewrites keep existing card IDs and candidate review status", () => {
+  const batches = [
+    ["seed-v2-Internet%3A%3Ainternet", ["nom-02", "dat-01", "dat-02", "acc-01", "acc-02"]],
+    ["seed-v3-Richtung%3A%3Adirection", ["nom-01", "nom-02", "dat-01", "dat-02"]],
+    ["seed-v2-Buch%3A%3Abook", ["nom-01", "nom-02", "dat-01", "dat-02", "acc-01", "acc-02"]],
+  ];
+  const backlogIds = new Set(caseRewriteBacklog().flatMap((entry) => entry.remainingExampleIds));
+  const patched = [];
+  for (const [prefix, slots] of batches) {
+    for (const slot of slots) {
+      const [caseName, sequence] = slot.split("-");
+      const id = `${prefix}-${caseName}-generated-${sequence}`;
+      const example = CASE_EXAMPLES.find((record) => record.id === id);
+      assert.ok(example, id);
+      assert.equal(example.cefr, "A1");
+      assert.equal(example.status, "candidate");
+      assert.equal(example.reviewer, null);
+      assert.equal(example.reviewedAt, null);
+      assert.equal(example.reviewNotes, "Noun-specific candidate; editorial review pending.");
+      assert.ok(!backlogIds.has(id), id);
+      patched.push(example);
+    }
+  }
+  assert.equal(new Set(patched.map((example) => example.sentence)).size, 15);
+  assert.equal(new Set(patched.map((example) => example.translation)).size, 15);
 });

@@ -1,3 +1,4 @@
+import { readAllUserRows } from "./supabasePagination.js";
 // storage.js — unified async storage. One interface, two backends.
 //
 //   hasSupabase === true  -> Supabase (per-user, synced across devices)
@@ -73,7 +74,7 @@ function cardToRow(userId, card) {
 // Returns the user's cards, seeding the deck on first use.
 export async function loadCards(userId) {
   if (hasSupabase) {
-    const { data, error } = await supabase.from("cards").select("*").eq("user_id", userId);
+    const { data, error } = await readAllUserRows(supabase, "cards", userId);
     if (error) throw error;
     if (!data || data.length === 0) {
       const seeded = buildSeedCards();
@@ -182,7 +183,7 @@ function saveLocalCaseCards(cards) {
 export async function loadCaseCards(userId) {
   const seeded = buildCaseCards();
   if (hasSupabase) {
-    const { data, error } = await supabase.from("case_cards").select("*").eq("user_id", userId);
+    const { data, error } = await readAllUserRows(supabase, "case_cards", userId);
     if (error) {
       if (caseTableUnavailable(error)) return loadLocalCaseCards(seeded);
       throw error;
@@ -291,13 +292,9 @@ export async function saveReviews(userId, rows) {
 
 export async function loadReviews(userId) {
   if (hasSupabase) {
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("*")
-      .eq("user_id", userId)
-      .order("reviewed_at", { ascending: true });
+    const { data, error } = await readAllUserRows(supabase, "reviews", userId);
     if (error) throw error;
-    return data || [];
+    return data.sort((a, b) => Date.parse(a.reviewed_at) - Date.parse(b.reviewed_at));
   }
   try {
     const raw = localStorage.getItem(LOCAL_REVIEWS);
