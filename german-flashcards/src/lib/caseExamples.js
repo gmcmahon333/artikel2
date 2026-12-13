@@ -1,3 +1,4 @@
+import { applyDictionaryAudit } from "./dictionaryAuditExamples.js";
 import { loadSeed, seedCardId } from "./deck.js";
 
 export const CASE_EXAMPLE_VERSION = 1;
@@ -126,7 +127,7 @@ const PILOT = [
   }],
 ];
 
-const seedByKey = new Map(loadSeed().map((word) => [`${word.noun}::${word.en}`, word]));
+const seedByKey = new Map(loadSeed().map((word) => [word.idKey || `${word.noun}::${word.en}`, word]));
 
 function authoringRecords(raw) {
   // Version-one pilot shorthand: one positional candidate tuple. New content
@@ -880,11 +881,11 @@ const GENERATED_CASE_EXAMPLES = loadSeed()
     });
   }));
 
-export const CASE_EXAMPLE_CANDIDATES = [
+export const CASE_EXAMPLE_CANDIDATES = applyDictionaryAudit([
   ...CORE_CASE_EXAMPLES,
   ...SUPPLEMENTAL_CASE_EXAMPLES,
   ...GENERATED_CASE_EXAMPLES,
-];
+]);
 
 export function boilerplateCaseExamples(examples = CASE_EXAMPLE_CANDIDATES) {
   return examples.filter((example) =>

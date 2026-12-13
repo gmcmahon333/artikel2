@@ -15,7 +15,9 @@ import {
 test("case example library covers every noun with two examples per practiced case", () => {
   const nounIds = new Set(CASE_EXAMPLE_CANDIDATES.map((example) => example.nounId));
   assert.equal(nounIds.size, 1168);
-  assert.equal(CASE_EXAMPLE_CANDIDATES.length, 7009);
+  assert.equal(CASE_EXAMPLE_CANDIDATES.length, 7028);
+  assert.equal(CASE_EXAMPLES.length, 7009);
+  assert.deepEqual(validateCaseExamples(CASE_EXAMPLES), []);
 
   for (const nounId of nounIds) {
     assert.deepEqual(
@@ -204,7 +206,14 @@ test("package 6 publishes all 120 email-approved examples with an audit trail", 
   const reviewed = CASE_EXAMPLE_CANDIDATES.filter(
     (example) => example.reviewer === "geoffrey-email-package-6"
   );
-  assert.equal(reviewed.length, 120);
+  const revised = CASE_EXAMPLES.filter(
+    (example) => example.previousReview?.reviewer === "geoffrey-email-package-6"
+  );
+  assert.equal(reviewed.length + revised.length, 120);
+  assert.equal(revised.length, 1);
+  assert.equal(revised[0].status, "candidate");
+  assert.match(revised[0].previousReview.sentence, /glauben/);
+  assert.match(revised[0].sentence, /trauen/);
   assert.ok(reviewed.every((example) => example.status === "verified"));
   assert.ok(reviewed.every((example) => example.reviewedAt));
   const publishedIds = new Set(CASE_EXAMPLES.map((example) => example.id));

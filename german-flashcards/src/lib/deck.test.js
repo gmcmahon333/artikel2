@@ -30,7 +30,7 @@ test("lexicon corrections preserve legacy schedules and morphology", () => {
     photo: ["Foto", "das", "das Foto"],
     marketing: ["Vermarktung", "die", "die Vermarktung"],
     moped: ["Kleinkraftrad", "das", "das Kleinkraftrad"],
-    hardware: ["Eisenwaren", "die", "die Eisenwaren"],
+    "hardware (metal goods) / ironmongery": ["Eisenwaren", "die", "die Eisenwaren"],
     truck: ["LKW", "der", "der LKW"],
     gratitude: ["Dank", "der", "der Dank"],
     plastic: ["Kunststoff", "der", "der Kunststoff"],
