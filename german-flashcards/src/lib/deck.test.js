@@ -29,6 +29,7 @@ test("lexicon corrections preserve legacy schedules and morphology", () => {
   const words = new Map(loadSeed().filter((word) => word.idKey).map((word) => [word.en, word]));
   const expected = {
     butter: ["Butter", "die", "die Butter"],
+    "pair of headphones": ["Kopfhörer", "der", "der Kopfhörer"],
     photo: ["Foto", "das", "das Foto"],
     marketing: ["Vermarktung", "die", "die Vermarktung"],
     moped: ["Kleinkraftrad", "das", "das Kleinkraftrad"],
@@ -93,4 +94,11 @@ test("the lexicon extends beyond S without suspicious same-letter runs", () => {
     longestRun = Math.max(longestRun, run);
   }
   assert.ok(longestRun < 15);
+});
+
+test("the clarified Kopfhörer gloss keeps the existing learner card ID", () => {
+  const word = loadSeed().find((entry) => entry.noun === "Kopfhörer");
+  assert.equal(word.en, "pair of headphones");
+  assert.equal(word.plural, "Kopfhörer");
+  assert.equal(seedCardId(word), "seed-v3-Kopfh%C3%B6rer%3A%3Aheadphones");
 });
