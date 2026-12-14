@@ -309,3 +309,23 @@ test("high-frequency A1 rewrites keep existing card IDs and candidate review sta
   assert.equal(new Set(patched.map((example) => example.sentence)).size, 15);
   assert.equal(new Set(patched.map((example) => example.translation)).size, 15);
 });
+
+
+test("the six Spaghetti examples use German plural morphology and keep their review IDs", () => {
+  const items = CASE_EXAMPLES.filter((example) => example.noun === "Spaghetti");
+  assert.equal(items.length, 6);
+  for (const [grammaticalCase, code, target] of [
+    ["nominative", "nom", "die Spaghetti"],
+    ["dative", "dat", "den Spaghetti"],
+    ["accusative", "acc", "die Spaghetti"],
+  ]) {
+    const matching = items.filter((item) => item.grammaticalCase === grammaticalCase);
+    assert.deepEqual(matching.map(({ id }) => id), ["01", "02"].map((n) =>
+      `seed-v3-Spaghetti%3A%3Aspaghetti-${code}-generated-${n}`));
+    for (const item of matching) {
+      assert.equal(item.number, "plural");
+      assert.equal(item.target, target);
+      assert.match(item.translation, /spaghetti/);
+    }
+  }
+});

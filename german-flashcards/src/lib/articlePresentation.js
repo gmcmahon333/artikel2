@@ -1,8 +1,9 @@
 import { ARTIKEL_SENSE_KEY, MULTI_ARTICLE_GROUPS, SENSE_CUES } from "./multiArticleSenses.js";
 import { loadSeed, seedCardId } from "./deck.js";
 
-// Attach presentation to a specific deck entry, not its spelling: two
-// homographs can use different cues without affecting either study history.
+// Attach presentation to a specific deck entry: identically spelled prompts
+// use explicit meaning cues. Do not infer a pictogram from a gendered gloss;
+// distinct spellings already distinguish those words on the quiz front.
 const CUES = {
   "Dame::lady": ["female", "Symbol für eine weibliche Person"],
   "Klima::climate": ["weather", "Sonne und Wolke"],
@@ -78,17 +79,11 @@ export function articlePresentation(card) {
         `${other.nominative || `${other.gender} ${other.noun}`} (${other.en})`
       ).join("; ")}`
     : (NOTES[key] || (cue?.[2] ? `Other meaning: ${cue[2]}` : null));
-  // Grammatical gender is not necessarily natural gender (e.g. die Person,
-  // das Kind). Use the authored person-sense labels, never the article alone.
-  const person = /\(([mf])\)$/.exec(word?.en || "")?.[1];
-  const genderHint = person === "m" || key === "Leiter::ladder / leader" ? "male"
-    : person === "f" && !/(?:in|schwester)$/i.test(word.noun) ? "female" : null;
   const definiteNoun = word?.nominative?.startsWith(`${card.gender} `)
     ? word.nominative.slice(card.gender.length + 1)
     : card.noun;
   return {
     definiteNoun,
-    genderHint: cue?.[0] === genderHint || cue?.[0]?.startsWith("greens-") ? null : genderHint,
     visual: cue ? { icon: cue[0], description: cue[1] } : null,
     articleVariants: word?.articleVariants || [],
     note,
