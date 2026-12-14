@@ -650,6 +650,32 @@ function package5Record(key, target) {
 // valid but semantically unnatural with a particular noun. Keys include the
 // generated frame ID so learner scheduling remains unchanged.
 const GENERATED_EXAMPLE_OVERRIDES = {
+  // The food sense normally uses the German plural, even though English
+  // treats spaghetti as a mass noun. Keep the six existing review IDs.
+  "Spaghetti::nominative::generated-01": {
+    before: "Zum Mittagessen stehen ", after: " schon auf dem Tisch.",
+    translation: "The spaghetti is already on the table for lunch.", trigger: "subject",
+  },
+  "Spaghetti::nominative::generated-02": {
+    before: "Nach zehn Minuten sind ", after: " gar.",
+    translation: "After ten minutes, the spaghetti is cooked.", trigger: "subject",
+  },
+  "Spaghetti::dative::generated-01": {
+    before: "Zu ", after: " serviere ich einen grünen Salat.",
+    translation: "I serve a green salad with the spaghetti.", trigger: "zu + dative",
+  },
+  "Spaghetti::dative::generated-02": {
+    before: "Mit ", after: " schmeckt die Tomatensoße besonders gut.",
+    translation: "The tomato sauce tastes especially good with the spaghetti.", trigger: "mit + dative",
+  },
+  "Spaghetti::accusative::generated-01": {
+    before: "Ich gieße ", after: " ab, sobald sie gar sind.",
+    translation: "I drain the spaghetti as soon as it’s cooked.", trigger: "direct object",
+  },
+  "Spaghetti::accusative::generated-02": {
+    before: "Wir mischen ", after: " mit etwas Olivenöl.",
+    translation: "We mix the spaghetti with a little olive oil.", trigger: "direct object",
+  },
   // Noun-specific A1 rewrites, ordered by corpus rank; editorial review pending.
   "Internet::nominative::generated-02": {
     before: "Ohne Strom funktioniert ", after: " bei uns nicht.",

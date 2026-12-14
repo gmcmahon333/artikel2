@@ -27,15 +27,14 @@ test("audit corrects noun senses without replacing their existing IDs", () => {
   }
 });
 
-test("sense and person cues use stable IDs and do not mistake grammar for a person's gender", () => {
+test("sense cues use stable IDs and skip gender symbols on differently spelled prompts", () => {
   const presentation = (noun) => articlePresentation(words.get(noun));
   assert.equal(presentation("Steuer").visual.icon, "receipt");
   assert.equal(presentation("Leiter").visual.icon, "leader");
   assert.equal(presentation("Beamter").definiteNoun, "Beamte");
-  assert.equal(presentation("Beamter").genderHint, "male");
-  assert.equal(presentation("Bekannte").genderHint, "female");
-  assert.equal(presentation("Partnerin").genderHint, null);
-  assert.equal(presentation("Person").genderHint, null);
+  for (const noun of ["Verbraucher", "Beamter", "Beamtin", "Bekannte", "Bekannter", "Partner", "Partnerin", "Person"]) {
+    assert.equal(presentation(noun).visual, null, noun);
+  }
   assert.equal(articlePresentation({ ...words.get("Steuer"), id: "custom" }).visual, null);
 });
 
@@ -70,23 +69,30 @@ test("both Viertel senses are distinct cards; an existing deck installs only the
   assert.deepEqual(seedAdditionsFor(deck), []);
 });
 
-test("all reviewed article contrasts have independent cards and visually distinct cues", () => {
+test("all reviewed article contrasts stay independent; same-spelling prompts have distinct cues", () => {
   const bySense = new Map(deck.map((word) => [ARTIKEL_SENSE_KEY(word), word]));
   const allKeys = MULTI_ARTICLE_GROUPS.flat();
   assert.equal(new Set(allKeys).size, allKeys.length);
   for (const group of MULTI_ARTICLE_GROUPS) {
-    const cues = new Set();
+    const prompts = new Map();
     const genders = new Set();
     for (const key of group) {
       const word = bySense.get(key);
       assert.ok(word, key);
-      const { visual, genderHint, note } = articlePresentation(word);
-      const icon = visual?.icon || genderHint;
-      assert.ok(icon && SENSE_ICON_PATHS[icon], key);
-      assert.ok(!cues.has(icon), `Repeated cue for ${key}`);
+      const { visual, note } = articlePresentation(word);
+      const sameSpelling = group.filter((other) => bySense.get(other)?.noun === word.noun);
+      if (sameSpelling.length > 1) {
+        const icon = visual?.icon;
+        assert.ok(icon && SENSE_ICON_PATHS[icon], key);
+        const used = prompts.get(word.noun) || new Set();
+        assert.ok(!used.has(icon), `Repeated cue for ${key}`);
+        used.add(icon);
+        prompts.set(word.noun, used);
+      } else {
+        assert.equal(visual, null, key);
+      }
       assert.match(note, /Other (meaning|cards):/);
       assert.ok(matchesArticle(word, word.gender), key);
-      cues.add(icon);
       genders.add(word.gender);
     }
     assert.ok(genders.size > 1, group.join(", "));

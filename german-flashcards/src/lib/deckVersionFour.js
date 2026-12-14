@@ -166,7 +166,7 @@ const RAW_NOUNS = [
   ["Öffentlichkeit", "die", "public", "B1"],
   ["Pflege", "die", "care", "B1"],
   ["Pflicht", "die", "duty", "B1"],
-  ["Ratschlag", "der", "advice", "B1"],
+  ["Ratschlag", "der", "piece of advice", "B1", "Ratschlag::advice"],
   ["Rückfahrt", "die", "return journey", "B1"],
   ["Rücksicht", "die", "consideration", "B1"],
   ["Schaden", "der", "damage", "B1"],

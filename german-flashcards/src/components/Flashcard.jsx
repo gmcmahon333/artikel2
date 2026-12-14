@@ -15,8 +15,8 @@ export default function Flashcard({
   onChooseArticle,
   onGradeMeaning,
 }) {
-  const { visual, genderHint, articleVariants, note, definiteNoun } = articlePresentation(card);
-  const imageUrl = visual || genderHint ? null : nounImageUrl(card);
+  const { visual, articleVariants, note, definiteNoun } = articlePresentation(card);
+  const imageUrl = visual ? null : nounImageUrl(card);
   const [imageFailed, setImageFailed] = useState(false);
   const nounRef = useRef(null);
   const needsNounFit = card.noun.length > 14;
@@ -70,12 +70,9 @@ export default function Flashcard({
               : "Welcher Artikel?"}
         </p>
 
-        {(visual || genderHint) && (
+        {visual && (
           <div className="card__pictograms">
-            {visual && <SenseIcon visual={visual} />}
-            {genderHint && <SenseIcon small visual={{
-              icon: genderHint, description: genderHint === "male" ? "Männliche Person" : "Weibliche Person",
-            }} />}
+            <SenseIcon visual={visual} />
           </div>
         )}
 
