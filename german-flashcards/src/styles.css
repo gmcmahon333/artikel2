@@ -234,7 +234,7 @@ body {
 .card[data-revealed="true"] .card__answer { opacity: 1; transform: none; }
 .card__en { font-size: 1.2rem; color: var(--text-2); }
 
-.card__pictograms { display: flex; justify-content: center; align-items: center; gap: 7px; margin-bottom: 9px; }
+.card__pictograms { display: flex; justify-content: flex-start; align-items: center; gap: 7px; margin-bottom: 9px; }
 .card__sense-icon { display: block; width: 46px; height: 46px; color: var(--text-2); }
 .card__sense-icon--gender { width: 26px; height: 26px; }
 .card__sense-note { margin: 6px 0 0; font-size: 0.86rem; color: var(--text-2); }
